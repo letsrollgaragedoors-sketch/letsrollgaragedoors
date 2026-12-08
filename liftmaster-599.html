@@ -62,8 +62,15 @@ body{padding-bottom:0}
 .lp-foot{background:var(--navy);color:var(--bg);text-align:center;padding:22px 16px 90px;font-size:.85rem}
 .lp-call{display:none}
 @media (max-width:860px){
-  .lp{grid-template-columns:1fr}
-  .lp-card{position:static}
+  .lp{display:flex;flex-direction:column;gap:0;padding-top:20px}
+  .lp>section{display:contents}
+  .lp-badge{order:1;width:fit-content}
+  .lp h1{order:2;font-size:clamp(2rem,9.5vw,2.8rem)}
+  .lp-sub{order:3;margin-bottom:20px}
+  .lp-card{order:4;position:static}
+  .lp-photo{order:5;margin-top:34px}
+  .lp-list{order:6}
+  .lp-fine{order:7;margin-bottom:8px}
   .lp-trust .wrap{grid-template-columns:1fr}
   .lp-call{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--accent);color:var(--navy);border-top:3px solid var(--navy);font-family:var(--display);text-transform:uppercase;text-decoration:none;justify-content:center;align-items:center;gap:10px;min-height:58px;font-size:17px}
   .lp-call .ico{width:20px;height:20px}
