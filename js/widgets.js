@@ -115,9 +115,9 @@
       '<div class="lr-pop-card">' +
       '<button type="button" class="lr-x" aria-label="Close">×</button>' +
       '<div class="lr-pop-head"><span class="lr-pop-badge">Limited Time</span>' +
-      '<div class="lr-pop-amt">$40 to $70 OFF</div><div class="lr-pop-sub" id="lr-pop-title">Spring Repair Specials</div></div>' +
+      '<div class="lr-pop-amt">$599 Installed</div><div class="lr-pop-sub" id="lr-pop-title">LiftMaster Chain Drive Opener (7ft)</div></div>' +
       '<div class="lr-pop-body" id="lr-pop-body">' +
-      '<p>Enter your name and phone to unlock your coupon code. Spring deals apply to standard residential cycle springs only.</p>' +
+      '<p>A new LiftMaster chain drive opener for a 7ft door, parts and installation included. Enter your name and phone to unlock your coupon code.</p>' +
       '<form id="lr-pop-form" novalidate>' +
       '<input class="lr-field" name="name" type="text" placeholder="Your name" autocomplete="name" required>' +
       '<input class="lr-field" name="phone" type="tel" placeholder="Phone number" autocomplete="tel" inputmode="tel" required>' +
@@ -158,10 +158,10 @@
       var err = f.querySelector('.lr-err');
       if (!name || phone.replace(/\D/g, '').length < 7) { err.style.display = 'block'; return; }
       err.style.display = 'none';
-      sendLead('coupon-popup', { name: name, phone: phone, code: 'SPRING40' });
+      sendLead('coupon-popup', { name: name, phone: phone, code: 'OPENER599' });
       pop.querySelector('#lr-pop-body').innerHTML = '<div class="lr-thanks"><h3>Your coupon is unlocked!</h3>' +
-        '<div class="lr-code"><small>Your code</small><strong>SPRING40</strong></div>' +
-        '<p>Mention this code when you call for $40 off a single spring repair. Replacing both springs? Use <strong>SPRING70</strong> for $70 off. Spring deals apply to standard residential cycle springs only. Cannot be combined with other offers or price matching. Expires December 31, 2026.</p>' +
+        '<div class="lr-code"><small>Your code</small><strong>OPENER599</strong></div>' +
+        '<p>Mention this code when you call to get a LiftMaster chain drive opener (7ft) installed for $599, parts and installation included. Cannot be combined with other offers or price matching. Expires December 31, 2026.</p>' +
         '<a class="lr-btn" href="' + TEL + '">Call Now &amp; Save</a>' +
         '<a class="lr-link" href="coupons.html">See all current deals</a></div>';
     });
