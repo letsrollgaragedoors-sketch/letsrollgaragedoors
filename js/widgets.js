@@ -103,6 +103,7 @@
       if (!name || phone.replace(/\D/g, '').length < 7) { err.style.display = 'block'; return; }
       err.style.display = 'none';
       sendLead('chat', { name: name, phone: phone, service: f.service.value, details: f.details.value.trim() });
+      if (window.lrLead) window.lrLead('Lead');
       var body = panel.querySelector('.lr-panel-body');
       body.innerHTML = '<div class="lr-thanks"><h3>Thanks, ' + name.replace(/[<>&"]/g, '') + '!</h3>' +
         '<p>We got your message and will reach out shortly. Need us right now? Call <a href="' + TEL + '" style="color:var(--orange,#c24c07);font-weight:700">' + PHONE + '</a>.</p>' +
@@ -159,6 +160,7 @@
       if (!name || phone.replace(/\D/g, '').length < 7) { err.style.display = 'block'; return; }
       err.style.display = 'none';
       sendLead('coupon-popup', { name: name, phone: phone, code: 'OPENER599' });
+      if (window.lrLead) window.lrLead('Lead');
       pop.querySelector('#lr-pop-body').innerHTML = '<div class="lr-thanks"><h3>Your coupon is unlocked!</h3>' +
         '<div class="lr-code"><small>Your code</small><strong>OPENER599</strong></div>' +
         '<p>Mention this code when you call to get a LiftMaster chain drive opener (7ft) installed for $599, parts and installation included. Cannot be combined with other offers or price matching. Expires December 31, 2026.</p>' +
