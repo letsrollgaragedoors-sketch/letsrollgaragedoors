@@ -34,6 +34,20 @@
 .gw-fine{margin-top:14px;font-size:.82rem;color:var(--muted);max-width:60ch}
 .gw-thanks{display:none;max-width:640px;margin-top:clamp(24px,3vw,40px);border:3px solid var(--navy);background:#fff;padding:clamp(20px,3vw,36px);box-shadow:8px 8px 0 var(--navy)}
 .gw-thanks.active{display:block}
+.gw-prog{max-width:640px;margin-top:clamp(24px,3vw,40px);border:3px solid var(--navy);background:var(--navy);color:#fff;padding:clamp(18px,3vw,28px);box-shadow:8px 8px 0 var(--accent)}
+.gw-prog[hidden],#gw-count[hidden]{display:none}
+.gw-prog .k{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.gw-prog .big{font-family:var(--display);font-size:clamp(2rem,6vw,3.2rem);line-height:1;margin-top:8px}
+.gw-prog .big small{font-size:.5em;opacity:.75}
+.gw-bar{height:16px;background:rgba(255,255,255,.18);margin-top:14px;overflow:hidden}
+.gw-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd34d,#f2a900);transition:width .8s ease}
+.gw-prog .sub{margin-top:10px;font-size:.92rem;opacity:.92}
+.gw-clock{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.gw-count-on+.gw-clock{margin-top:18px;padding-top:16px;border-top:2px dashed rgba(255,255,255,.25)}
+.gw-clock .k{width:100%}
+.gw-clock div{min-width:64px;text-align:center;background:rgba(255,255,255,.1);padding:8px 10px}
+.gw-clock b{display:block;font-family:var(--display);font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.1;color:#ffd34d}
+.gw-clock span{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.8}
 .gw-id{display:inline-block;margin:10px 0 6px;background:var(--navy);color:var(--accent);font-family:var(--display);font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.08em;padding:8px 18px}
 .gw-prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;margin-top:clamp(28px,4vw,48px)}
 .gw-prizes .deal-price{font-size:clamp(1.6rem,2.6vw,2.2rem)}
@@ -157,6 +171,19 @@
 <section class="svc-section" id="enter">
   <h2>Enter to Win</h2>
   <p>No purchase necessary. Takes less than a minute.</p>
+
+  <div class="gw-prog" id="gw-prog">
+    <div id="gw-count" hidden>
+    <p class="k">Live entry count</p>
+    <div class="big"><span id="gw-n" aria-live="polite">0</span> <small>of 50 entries</small></div>
+    <div class="gw-bar"><i id="gw-bar"></i></div>
+    <p class="sub" id="gw-sub"></p>
+    </div>
+    <div class="gw-clock" id="gw-clock">
+      <p class="k" id="gw-clock-k">Entries close in</p>
+      <div><b id="gw-d">0</b><span>days</span></div><div><b id="gw-h">0</b><span>hrs</span></div><div><b id="gw-m">0</b><span>min</span></div><div><b id="gw-s">0</b><span>sec</span></div>
+    </div>
+  </div>
 
   <div id="entry-form-wrapper">
   <form id="giveaway-form" class="gw-form" action="https://script.google.com/macros/s/AKfycbw3lRse4wnZclB3dwH191ZS_payas2P4BopKKOX5KM1Q660eqQ3WLbjYtZ8YE_RTmVY/exec" method="POST">
@@ -349,6 +376,35 @@ document.documentElement.classList.add('js');
       });
     },wait);
   });
+  /* Live entry count (shown once it reaches SHOW_AT) + countdown to the end of the Entry Period */
+  var NEED=50,SHOW_AT=20,END=Date.UTC(2027,0,1,5,59,59); /* Dec 31, 2026 11:59:59 PM CT (UTC-6) */
+  var prog=document.getElementById('gw-prog'),cnt=document.getElementById('gw-count'),lastN=0;
+  function pad(n){return n<10?'0'+n:''+n}
+  function tick(){
+    var left=END-Date.now();
+    if(left<=0){document.getElementById('gw-clock-k').textContent='Entries are closed';['d','h','m','s'].forEach(function(k){document.getElementById('gw-'+k).textContent='0'});return}
+    document.getElementById('gw-d').textContent=Math.floor(left/864e5);
+    document.getElementById('gw-h').textContent=pad(Math.floor(left%864e5/36e5));
+    document.getElementById('gw-m').textContent=pad(Math.floor(left%36e5/6e4));
+    document.getElementById('gw-s').textContent=pad(Math.floor(left%6e4/1e3));
+  }
+  function render(n){
+    lastN=n;
+    if(n<SHOW_AT){cnt.hidden=true;cnt.classList.remove('gw-count-on');return}
+    cnt.hidden=false;cnt.classList.add('gw-count-on');
+    document.getElementById('gw-n').textContent=Math.min(n,999);
+    document.getElementById('gw-bar').style.width=Math.min(100,n/NEED*100)+'%';
+    document.getElementById('gw-sub').textContent=n>=NEED?'Minimum reached. The drawing will take place on January 2, 2027.':(NEED-n)+' more eligible '+(NEED-n===1?'entry is':'entries are')+' needed for the drawing.';
+    tick();
+  }
+  function loadCount(){
+    var cb='gwc'+Date.now(),sc=document.createElement('script');
+    window[cb]=function(d){try{if(d&&typeof d.count==='number')render(d.count)}finally{delete window[cb];sc.remove()}};
+    sc.onerror=function(){delete window[cb];sc.remove()};
+    sc.src=form.action+'?action=count&callback='+cb+'&_='+Date.now();
+    document.head.appendChild(sc);
+  }
+  loadCount();setInterval(loadCount,60000);tick();setInterval(tick,1000);
   document.getElementById('phone').addEventListener('input',function(e){
     var v=e.target.value.replace(/\D/g,'').slice(0,10);
     if(v.length>=6)e.target.value='('+v.slice(0,3)+') '+v.slice(3,6)+'-'+v.slice(6);
