@@ -370,7 +370,10 @@ document.documentElement.classList.add('js');
     setTimeout(function(){
       p.append('elapsed_ms',String(Date.now()-t0));
       fetch(form.action,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.toString()})
-      .then(function(){showThanks(id);if(window.lrLead)lrLead('CompleteRegistration')}).catch(function(){
+      .then(function(){showThanks(id);if(window.lrLead)lrLead('CompleteRegistration');
+        /* entries that came from the home page banner (/giveaway.html?src=home) */
+        if(/[?&]src=home\b/.test(location.search)){try{window.gtag&&gtag('event','giveaway_entry_from_home')}catch(e){}try{window.fbq&&fbq('trackCustom','GiveawayEntryFromHome')}catch(e){}}
+      }).catch(function(){
         btn.disabled=false;
         alert('Connection error. Please try again or call us at (512) 947-4451.');
       });
