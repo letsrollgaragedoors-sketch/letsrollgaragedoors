@@ -70,6 +70,11 @@
 .gw-prizes .deal-card:nth-child(3) .deal-top .deal-price{color:var(--navy);font-size:clamp(1.3rem,2vw,1.7rem)}
 .gw-prizes .deal-card:nth-child(3) .deal-top .deal-name{color:var(--navy);font-size:1.1rem}
 @media (max-width:700px){.gw-prizes{grid-template-columns:1fr}}
+/* wrong phone number message */
+.fg input[aria-invalid="true"]{border-color:#b3261e;background:#fdecea}
+.fg-err{display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:9px 11px;background:#fdecea;border-left:4px solid #b3261e;color:#7a1712;font-size:.86rem;line-height:1.45}
+.fg-err[hidden]{display:none}
+.fg-err b{font-weight:700}
 </style>
 </head>
 <body>
@@ -191,7 +196,7 @@
     <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="website">Leave this field empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="fg"><label for="name">Full Name</label><input type="text" id="name" name="name" placeholder="John Smith" autocomplete="name" required></div>
     <div class="form-row">
-      <div class="fg"><label for="phone">Phone Number</label><input type="tel" id="phone" name="phone" placeholder="(512) 555-1234" autocomplete="tel" required></div>
+      <div class="fg"><label for="phone">Phone Number</label><input type="tel" id="phone" name="phone" placeholder="(512) 555-1234" autocomplete="tel" required aria-describedby="phone-err"><div class="fg-err" id="phone-err" role="alert" hidden></div></div>
       <div class="fg"><label for="zip">Zip Code</label><input type="text" id="zip" name="zip" placeholder="78702" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" autocomplete="postal-code" required></div>
     </div>
     <div class="fg"><label for="email">Email <span class="opt">(optional)</span></label><input type="email" id="email" name="email" placeholder="john@email.com" autocomplete="email"></div>
@@ -354,8 +359,25 @@ document.documentElement.classList.add('js');
     wrap.style.display='none';thanks.classList.add('active');
     thanks.scrollIntoView({behavior:'smooth',block:'center'});
   }
+  /* Wrong phone numbers: same checks as the entry handler, so the person can fix it instead of being silently rejected */
+  var phoneEl=document.getElementById('phone'),phoneErr=document.getElementById('phone-err');
+  function phoneProblem(v){
+    var d=String(v||'').replace(/\D/g,'');
+    if(d.length===11&&d.charAt(0)==='1')d=d.slice(1);
+    if(d.length!==10)return 'Please enter a 10-digit phone number with area code, like (512) 555-1234.';
+    if(/^[01]/.test(d))return 'Area codes can\'t start with '+d.charAt(0)+'. Please check the first three digits, like (512).';
+    if(/^(\d)\1{9}$/.test(d)||d==='1234567890'||(d.slice(3,6)==='555'&&d.slice(6,8)==='01'))return 'That doesn\'t look like a working phone number. Please enter your real number.';
+    return '';
+  }
+  function showPhoneErr(msg){
+    phoneErr.innerHTML='<span><b>Check your phone number.</b> '+msg+' We call or text this number if you win.</span>';
+    phoneErr.hidden=false;phoneEl.setAttribute('aria-invalid','true');
+  }
+  phoneEl.addEventListener('input',function(){if(!phoneErr.hidden&&!phoneProblem(phoneEl.value)){phoneErr.hidden=true;phoneEl.removeAttribute('aria-invalid')}});
   form.addEventListener('submit',function(e){
     e.preventDefault();
+    var pm=phoneProblem(phoneEl.value);
+    if(pm){showPhoneErr(pm);phoneEl.focus();phoneEl.scrollIntoView({behavior:'smooth',block:'center'});return}
     var id=genId();
     if(document.getElementById('website').value){showThanks(id);return} /* honeypot filled: bot, drop silently */
     if(TURNSTILE_SITE_KEY&&!tsToken){alert('Please complete the security check before entering.');return}
