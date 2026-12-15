@@ -75,6 +75,9 @@
 .fg-err{display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:9px 11px;background:#fdecea;border-left:4px solid #b3261e;color:#7a1712;font-size:.86rem;line-height:1.45}
 .fg-err[hidden]{display:none}
 .fg-err b{font-weight:700}
+/* one-time quote consent: appears only after a service need is picked */
+.gw-quote{margin-top:12px;padding:14px 16px;border:2px solid var(--navy);border-top:2px solid var(--navy);background:#e8f5fc}
+.gw-quote[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -214,6 +217,7 @@
         <option value="Tune-up">It could use a tune-up</option>
         <option value="Nothing right now">No, nothing right now</option>
       </select></div>
+    <label class="gw-consent gw-quote" id="quote-box" hidden><input type="checkbox" id="quote-request" name="quote_request" value="yes"><span><strong>Want a free quote for this?</strong> Check this box only if you want us to reach out. By checking it, you give Let's Roll Garage Doors your consent to contact you <strong>one time</strong> by phone call or text message at the phone number above about <strong id="quote-svc"></strong>. We will contact you only <strong>after the giveaway drawing on January 2, 2027</strong>. Optional. Not required to enter or win, and not a condition of any purchase. Message &amp; data rates may apply.</span></label>
     <div class="fg"><label for="timing">If it needs something, when would you want it done?</label>
       <select id="timing" name="service_timing">
         <option value="" selected>Select (optional)</option>
@@ -375,6 +379,16 @@ document.documentElement.classList.add('js');
     phoneErr.innerHTML='<span><b>Check your phone number.</b> '+msg+' We call or text this number if you win.</span>';
     phoneErr.hidden=false;phoneEl.setAttribute('aria-invalid','true');
   }
+  /* One-time quote consent box: shown only when a service need is picked; unchecked and hidden otherwise */
+  var svc=document.getElementById('service'),qBox=document.getElementById('quote-box'),qChk=document.getElementById('quote-request'),qSvc=document.getElementById('quote-svc');
+  function syncQuote(){
+    var v=svc.value,show=!!v&&v!=='Nothing right now';
+    qBox.hidden=!show;
+    var TOPIC={'Repair needed':'a garage door repair','Broken spring':'a broken spring','Opener problem':'your garage door opener','Thinking about a new door':'a new garage door','Thinking about a new opener':'a new garage door opener','Tune-up':'a garage door tune-up'};
+    if(show)qSvc.textContent=TOPIC[v]||'your garage door';
+    else qChk.checked=false;
+  }
+  svc.addEventListener('change',syncQuote);syncQuote();
   phoneEl.addEventListener('input',function(){if(!phoneErr.hidden&&!phoneProblem(phoneEl.value)){phoneErr.hidden=true;phoneEl.removeAttribute('aria-invalid')}});
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -387,7 +401,9 @@ document.documentElement.classList.add('js');
     var fd=new FormData(form),p=new URLSearchParams();
     fd.forEach(function(v,k){p.append(k,v)});
     var dt=fd.has('discount_text'),po=fd.has('promo_offers');
-    p.append('marketing_consent',dt&&po?'discount text + offers':dt?'discount text only':po?'offers only':'no');
+    var mc=dt&&po?'discount text + offers':dt?'discount text only':po?'offers only':'no';
+    if(fd.has('quote_request'))mc=mc==='no'?'quote contact only':mc+' + quote contact';
+    p.append('marketing_consent',mc);
     p.append('cf_token',tsToken);
     btn.disabled=true;
     var wait=Math.max(0,3000-(Date.now()-t0)); /* a person cannot fill the form in under 3 seconds */
