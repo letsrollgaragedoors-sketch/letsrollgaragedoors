@@ -53,7 +53,7 @@ html.js .rv.in{opacity:1;transform:none}
 .strip .r{display:flex;gap:24px}
 nav.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:3px solid var(--navy)}
 .nav-in{display:flex;align-items:center;gap:30px;min-height:72px}
-.nav-logo img{height:52px;width:auto}
+.nav-logo img{height:44px;width:auto}
 .nav-links{display:flex;gap:26px;margin-left:auto;font-weight:700;font-size:15px}
 .nav-links a{text-decoration:none;padding-block:6px;border-bottom:3px solid transparent;transition:border-color .3s}
 .nav-links a:hover{border-color:var(--accent)}
@@ -268,7 +268,7 @@ details p{padding:16px 20px 20px;border-top:2px solid var(--navy);max-width:64ch
 
 footer{background:#0b1730;color:rgba(247,244,236,.82);padding-block:clamp(52px,7vw,92px) 26px;font-size:15px}
 .f-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr 1.3fr;gap:34px clamp(20px,3vw,44px)}
-.f-grid img{height:64px;width:auto;margin-bottom:18px;background:var(--bg);padding:6px 10px}
+.f-grid img{height:64px;width:auto;margin-bottom:18px}
 .f-grid h3{font-size:1rem;color:var(--accent);margin-bottom:14px;letter-spacing:.04em}
 .f-grid li{margin-bottom:8px}
 .f-grid a{text-decoration:none}
