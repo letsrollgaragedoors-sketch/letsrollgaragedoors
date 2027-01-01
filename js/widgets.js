@@ -170,5 +170,37 @@
     setTimeout(openPop, POPUP_DELAY);
   }
 
+  /* ---------- year-end: take the December deals down (also in tabs left open) ---------- */
+  function endDeals() {
+    var all = function (q, fn) { Array.prototype.forEach.call(document.querySelectorAll(q), fn); };
+    var hide = function (n) { if (n) n.style.display = 'none'; };
+    all('.nav-links a[href$="coupons.html"], #mmenu a[href$="coupons.html"], footer a[href$="coupons.html"]', function (a) {
+      hide(a.parentNode.tagName === 'LI' ? a.parentNode : a);
+    });
+    all('#lr-pop, .hero-deal', hide);
+    if (document.body.style.overflow === 'hidden' && document.getElementById('lr-pop')) document.body.style.overflow = '';
+    all('a[href$="coupons.html"].lr-btn, a[href$="coupons.html"].lr-link', hide);
+    all('.lr-msg', function (m) { if (m.textContent.indexOf('current specials') > -1) hide(m); });
+    all('p', function (p) { if (p.textContent.indexOf('Our current deal is') > -1) hide(p); });
+    all('p', function (p) {
+      if (p.textContent.indexOf('This is our current deal') > -1) p.innerHTML = p.innerHTML.split('This is our current deal')[0];
+      if (p.textContent.indexOf('Want the latest deal?') > -1) p.innerHTML = p.innerHTML.replace(/Want the latest deal\? Check the <a[^>]*>current deals page<\/a>, or head/, 'Or head');
+    });
+    all('#main a[href$="coupons.html"]', function (a) { if (a.textContent.indexOf('Current Deals') === 0) hide(a); });
+    var main = document.getElementById('main');
+    if (/coupons(\.html)?$/.test(location.pathname) && main) {
+      main.innerHTML = '<section class="svc-section wrap" style="padding-block:72px"><h1>Our December Deals Have Ended</h1>' +
+        '<p style="margin-top:16px">These offers ended on December 31, 2026. Call us for current pricing and a free estimate.</p>' +
+        '<p style="margin-top:22px"><a class="btn" href="' + TEL + '">Call ' + PHONE + '</a></p></section>';
+    } else {
+      hide(document.getElementById('deals'));
+    }
+  }
+  function watchDeals() {
+    var left = DEALS_END - Date.now();
+    if (left <= 0) endDeals(); else setTimeout(endDeals, Math.min(left, 2000000000));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchDeals); else watchDeals();
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

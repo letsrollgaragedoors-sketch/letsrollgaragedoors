@@ -477,5 +477,23 @@ document.documentElement.classList.add('js');
 })();
 </script>
 <script src="/js/search.js?v=20261212" defer></script>
+<script>/* entries close at midnight Central on Dec 31, 2026 */
+(function(){
+  function end(){
+    var f=document.getElementById('giveaway-form'),c=document.getElementById('gw-clock');
+    if(c)c.style.display='none';
+    if(f){
+      var p=document.createElement('p');
+      p.setAttribute('role','status');
+      p.style.cssText='font-size:1.25rem;font-weight:700;margin-top:16px';
+      p.innerHTML='Entries are closed. The giveaway ended on December 31, 2026 at 11:59 PM CT. Thank you to everyone who entered. See the <a href="/giveaway-rules.html">Official Rules</a> for the drawing.';
+      f.parentNode.replaceChild(p,f);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="#enter"]'),function(a){a.style.display='none'});
+  }
+  var left=Date.parse('2027-01-01T00:00:00-06:00')-Date.now();
+  if(left<=0)end();else setTimeout(end,Math.min(left,2000000000));
+})();
+</script>
 </body>
 </html>

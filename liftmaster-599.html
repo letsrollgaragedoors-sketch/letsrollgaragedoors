@@ -195,6 +195,16 @@ body{padding-bottom:0}
   });
 })();
 </script>
+<script>/* the offer ends at midnight Central on Dec 31, 2026 */
+(function(){
+  function end(){
+    var m=document.getElementById('main');
+    m.innerHTML='<div class="wrap lp"><section><h1>This Offer Has Ended</h1><p class="lp-sub">The $599 opener special ended on December 31, 2026. Call or text us for current pricing and a free estimate.</p><p class="lp-sub"><a href="tel:+15129474451">Call (512) 947-4451</a></p></section></div>';
+  }
+  var left=Date.parse('2027-01-01T00:00:00-06:00')-Date.now();
+  if(left<=0)end();else setTimeout(end,Math.min(left,2000000000));
+})();
+</script>
 <script src="/js/search.js?v=20261212" defer></script>
 </body>
 </html>
